@@ -1,0 +1,551 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ITACHI — The Shinobi of ETH</title>
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel+Decorative:wght@400;700;900&family=Crimson+Pro:ital,wght@0,300;0,400;1,300;1,400&family=Share+Tech+Mono&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --blood:   #8b0000;
+      --crimson: #c0392b;
+      --ember:   #e74c3c;
+      --gold:    #d4a843;
+      --ink:     #0a0a0f;
+      --shadow:  #111118;
+      --mist:    #1a1a24;
+      --pale:    #c8c0b8;
+      --white:   #f0ebe3;
+    }
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+    body {
+      background: var(--ink);
+      color: var(--pale);
+      font-family: 'Crimson Pro', Georgia, serif;
+      font-size: 18px;
+      line-height: 1.7;
+      overflow-x: hidden;
+    }
+    body::before {
+      content: '';
+      position: fixed; inset: 0;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.04'/%3E%3C/svg%3E");
+      opacity: 0.35; pointer-events: none; z-index: 1000;
+    }
+    ::-webkit-scrollbar { width: 3px; }
+    ::-webkit-scrollbar-track { background: var(--ink); }
+    ::-webkit-scrollbar-thumb { background: var(--blood); }
+
+    /* PARTICLES */
+    .particles { position: fixed; inset: 0; overflow: hidden; pointer-events: none; z-index: 0; }
+    .particle {
+      position: absolute; border-radius: 50%;
+      background: var(--ember); opacity: 0;
+      animation: rise linear infinite;
+    }
+    @keyframes rise {
+      0%   { transform: translateY(100vh) translateX(0) scale(1); opacity: 0; }
+      10%  { opacity: 0.9; }
+      90%  { opacity: 0.5; }
+      100% { transform: translateY(-10vh) translateX(var(--drift)) scale(0.2); opacity: 0; }
+    }
+
+    /* SHARINGAN */
+    .sharingan-bg {
+      position: absolute;
+      width: min(540px, 88vw); height: min(540px, 88vw);
+      top: 50%; left: 50%;
+      transform: translate(-50%, -50%);
+      opacity: 0.065;
+      animation: spin-slow 50s linear infinite;
+      pointer-events: none;
+    }
+    @keyframes spin-slow {
+      from { transform: translate(-50%,-50%) rotate(0deg); }
+      to   { transform: translate(-50%,-50%) rotate(360deg); }
+    }
+
+    /* HERO */
+    .hero {
+      position: relative;
+      min-height: 100vh;
+      display: flex; flex-direction: column;
+      align-items: center; justify-content: center;
+      text-align: center;
+      padding: 3rem 1.5rem 4rem;
+      overflow: hidden;
+    }
+    .hero::after {
+      content: '';
+      position: absolute; inset: 0;
+      background:
+        radial-gradient(ellipse 65% 55% at 50% 44%, rgba(139,0,0,0.25) 0%, transparent 70%),
+        radial-gradient(ellipse 100% 55% at 50% 100%, rgba(10,10,15,0.98) 0%, transparent 80%);
+      pointer-events: none;
+    }
+    .hero-content { position: relative; z-index: 2; width: 100%; max-width: 680px; }
+
+    .hero-eyecatch {
+      font-family: 'Share Tech Mono', monospace;
+      font-size: clamp(0.6rem, 1.5vw, 0.8rem);
+      letter-spacing: 0.45em; color: var(--crimson);
+      text-transform: uppercase; margin-bottom: 1rem;
+      animation: fadeUp 0.9s ease both 0.2s;
+    }
+    .hero-title {
+      font-family: 'Cinzel Decorative', serif;
+      font-size: clamp(4rem, 18vw, 9.5rem);
+      font-weight: 900; line-height: 0.88;
+      color: var(--white);
+      text-shadow: 0 0 90px rgba(139,0,0,0.85), 0 0 22px rgba(139,0,0,0.4);
+      animation: fadeUp 0.9s ease both 0.35s;
+    }
+    .hero-subtitle {
+      font-family: 'Cinzel Decorative', serif;
+      font-size: clamp(0.9rem, 3.5vw, 1.5rem);
+      font-weight: 400; color: var(--gold);
+      letter-spacing: 0.28em;
+      text-shadow: 0 0 28px rgba(212,168,67,0.5);
+      margin-top: 0.6rem;
+      animation: fadeUp 0.9s ease both 0.5s;
+    }
+    .hero-desc {
+      font-size: clamp(0.95rem, 2.5vw, 1.15rem);
+      font-style: italic; color: var(--pale); opacity: 0.65;
+      max-width: 460px; margin: 1.6rem auto 0;
+      animation: fadeUp 0.9s ease both 0.65s;
+    }
+    .hero-cta {
+      display: block; width: 100%; max-width: 400px;
+      margin: 2.4rem auto 0;
+      padding: 1.1rem 2rem;
+      background: var(--crimson); border: none;
+      color: var(--white);
+      font-family: 'Share Tech Mono', monospace;
+      font-size: clamp(0.8rem, 2vw, 0.95rem);
+      letter-spacing: 0.25em; text-transform: uppercase;
+      text-decoration: none; cursor: pointer;
+      transition: background 0.25s, transform 0.15s;
+      animation: fadeUp 0.9s ease both 0.8s;
+    }
+    .hero-cta:hover  { background: var(--ember); }
+    .hero-cta:active { transform: scale(0.98); }
+
+    .scroll-hint {
+      position: absolute; bottom: 2rem; left: 50%;
+      transform: translateX(-50%);
+      display: flex; flex-direction: column; align-items: center; gap: 0.4rem;
+      font-family: 'Share Tech Mono', monospace;
+      font-size: 0.6rem; letter-spacing: 0.4em; color: var(--blood);
+      animation: pulse 2.2s ease-in-out infinite; z-index: 2;
+    }
+    .scroll-hint::after {
+      content: ''; width: 1px; height: 36px;
+      background: linear-gradient(to bottom, var(--blood), transparent);
+    }
+    @keyframes pulse { 0%,100%{opacity:.35} 50%{opacity:1} }
+    @keyframes fadeUp {
+      from { opacity:0; transform:translateY(22px); }
+      to   { opacity:1; transform:translateY(0); }
+    }
+
+    /* TASKS */
+    #tasks {
+      position: relative; z-index: 2;
+      background: var(--shadow);
+      padding: 5rem 1.5rem 6rem;
+    }
+    .section-label {
+      font-family: 'Share Tech Mono', monospace;
+      font-size: 0.68rem; letter-spacing: 0.45em;
+      color: var(--crimson); text-transform: uppercase;
+      text-align: center; margin-bottom: 0.6rem;
+    }
+    .section-title {
+      font-family: 'Cinzel Decorative', serif;
+      font-size: clamp(1.4rem, 4vw, 2.2rem);
+      font-weight: 700; color: var(--white);
+      text-align: center; margin-bottom: 0.6rem;
+    }
+    .section-sub {
+      text-align: center; font-style: italic;
+      opacity: 0.55; font-size: 0.95rem; margin-bottom: 3rem;
+    }
+    .tasks-wrap {
+      max-width: 860px; margin: 0 auto;
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+      gap: 1px; background: rgba(139,0,0,0.18);
+    }
+    .task-card {
+      background: var(--ink);
+      padding: 2rem 1.5rem 1.8rem;
+      display: flex; flex-direction: column; align-items: flex-start;
+      position: relative; overflow: hidden; transition: background 0.3s;
+    }
+    .task-card::before {
+      content: ''; position: absolute; top:0; left:0;
+      width: 2px; height: 0; background: var(--crimson);
+      transition: height 0.35s ease;
+    }
+    .task-card:hover { background: var(--mist); }
+    .task-card:hover::before { height: 100%; }
+    .task-num {
+      font-family: 'Share Tech Mono', monospace;
+      font-size: 0.65rem; letter-spacing: 0.3em;
+      color: var(--blood); margin-bottom: 0.7rem;
+    }
+    .task-icon { font-size: 1.5rem; margin-bottom: 0.7rem; line-height: 1; }
+    .task-name {
+      font-family: 'Cinzel Decorative', serif;
+      font-size: 0.9rem; color: var(--white); margin-bottom: 0.4rem;
+    }
+    .task-desc {
+      font-size: 0.85rem; color: var(--pale); opacity: 0.55;
+      font-style: italic; margin-bottom: 1.3rem; flex: 1;
+    }
+    .task-btn {
+      display: inline-flex; align-items: center; gap: 0.4rem;
+      padding: 0.6rem 1.4rem;
+      background: transparent; border: 1px solid var(--blood);
+      color: var(--pale);
+      font-family: 'Share Tech Mono', monospace;
+      font-size: 0.7rem; letter-spacing: 0.18em;
+      text-transform: uppercase; text-decoration: none;
+      cursor: pointer; transition: all 0.22s;
+    }
+    .task-btn:hover { background: var(--blood); border-color: var(--crimson); color: var(--white); }
+    .task-btn.done {
+      background: #1a3a1a; border-color: #2ecc71; color: #2ecc71; pointer-events: none;
+    }
+
+    /* REGISTER */
+    #register {
+      position: relative; z-index: 2;
+      background: var(--ink); padding: 5rem 1.5rem 7rem;
+    }
+    .register-wrap { max-width: 620px; margin: 0 auto; }
+    .register-box {
+      margin-top: 2.5rem;
+      border: 1px solid rgba(139,0,0,0.3);
+      padding: 2.8rem 2rem;
+      background: var(--shadow); position: relative;
+    }
+    .register-box::before {
+      content: ''; position: absolute; top:-1px; left:2rem; right:2rem; height:1px;
+      background: linear-gradient(90deg, transparent, var(--crimson), transparent);
+    }
+    .register-box::after {
+      content: ''; position: absolute; bottom:-1px; left:2rem; right:2rem; height:1px;
+      background: linear-gradient(90deg, transparent, var(--crimson), transparent);
+    }
+    .register-intro {
+      font-style: italic; opacity: 0.6;
+      font-size: 0.95rem; margin-bottom: 1.8rem; text-align: center;
+    }
+    .steps { display: flex; flex-direction: column; gap: 1.4rem; margin-bottom: 2rem; }
+    .step-row { display: flex; align-items: flex-start; gap: 1rem; }
+    .step-num {
+      font-family: 'Share Tech Mono', monospace;
+      font-size: 0.7rem; letter-spacing: 0.2em; color: var(--blood);
+      min-width: 28px; padding-top: 0.15rem;
+    }
+    .step-field { flex: 1; }
+    .step-label {
+      font-family: 'Share Tech Mono', monospace;
+      font-size: 0.68rem; letter-spacing: 0.25em;
+      color: var(--crimson); text-transform: uppercase;
+      margin-bottom: 0.5rem; display: block;
+    }
+    .field-input {
+      width: 100%; padding: 0.85rem 1rem;
+      background: var(--mist); border: 1px solid rgba(139,0,0,0.3);
+      color: var(--white);
+      font-family: 'Share Tech Mono', monospace; font-size: 0.83rem;
+      outline: none; transition: border-color 0.3s;
+    }
+    .field-input::placeholder { color: rgba(200,192,184,0.28); }
+    .field-input:focus  { border-color: var(--crimson); }
+    .field-input.valid  { border-color: #2ecc71; }
+    .field-input.invalid{ border-color: var(--ember); }
+    .field-hint {
+      margin-top: 0.4rem;
+      font-family: 'Share Tech Mono', monospace;
+      font-size: 0.68rem; letter-spacing: 0.08em; min-height: 1.1em;
+    }
+    .field-hint.ok  { color: #2ecc71; }
+    .field-hint.err { color: var(--ember); }
+    .submit-btn {
+      width: 100%; padding: 1.05rem;
+      background: var(--blood); border: 1px solid var(--crimson);
+      color: var(--white);
+      font-family: 'Share Tech Mono', monospace;
+      font-size: 0.82rem; letter-spacing: 0.25em;
+      text-transform: uppercase; cursor: pointer;
+      transition: background 0.25s, transform 0.15s; margin-top: 0.5rem;
+    }
+    .submit-btn:hover  { background: var(--crimson); }
+    .submit-btn:active { transform: scale(0.98); }
+    .global-feedback {
+      margin-top: 1rem; text-align: center;
+      font-family: 'Share Tech Mono', monospace;
+      font-size: 0.75rem; letter-spacing: 0.12em; min-height: 1.2em;
+    }
+    .global-feedback.ok   { color: #2ecc71; }
+    .global-feedback.err  { color: var(--ember); }
+    .global-feedback.info { color: var(--gold); }
+    .registered-count {
+      margin-top: 1.5rem; text-align: center;
+      font-family: 'Share Tech Mono', monospace;
+      font-size: 0.68rem; letter-spacing: 0.3em;
+      color: var(--crimson); text-transform: uppercase;
+    }
+    .registered-count span { color: var(--gold); font-size: 1rem; }
+
+    /* FOOTER */
+    footer {
+      position: relative; z-index: 2;
+      background: var(--ink); border-top: 1px solid rgba(139,0,0,0.18);
+      padding: 2.5rem 1.5rem; text-align: center;
+    }
+    .footer-logo {
+      font-family: 'Cinzel Decorative', serif;
+      font-size: 1.2rem; font-weight: 900; color: var(--white);
+      margin-bottom: 1rem; text-shadow: 0 0 20px rgba(139,0,0,0.5);
+    }
+    .footer-links {
+      display: flex; justify-content: center;
+      gap: 2rem; flex-wrap: wrap; margin-bottom: 1.2rem;
+    }
+    .footer-links a {
+      font-family: 'Share Tech Mono', monospace;
+      font-size: 0.68rem; letter-spacing: 0.25em;
+      color: var(--pale); text-decoration: none;
+      text-transform: uppercase; opacity: 0.4;
+      transition: opacity 0.2s, color 0.2s;
+    }
+    .footer-links a:hover { opacity: 1; color: var(--crimson); }
+    .footer-copy {
+      font-size: 0.7rem; color: var(--pale); opacity: 0.2;
+      font-family: 'Share Tech Mono', monospace;
+    }
+
+    /* TOAST */
+    .toast {
+      position: fixed; bottom: 1.8rem; right: 1.5rem;
+      background: var(--shadow); border: 1px solid var(--crimson);
+      padding: 0.9rem 1.4rem;
+      font-family: 'Share Tech Mono', monospace;
+      font-size: 0.75rem; letter-spacing: 0.08em;
+      color: var(--white); z-index: 9999;
+      transform: translateY(130%);
+      transition: transform 0.4s cubic-bezier(.16,1,.3,1);
+      max-width: 300px;
+    }
+    .toast.show { transform: translateY(0); }
+    .divider { border: none; border-top: 1px solid rgba(139,0,0,0.2); position: relative; z-index: 2; }
+
+    @media (max-width: 500px) {
+      .register-box { padding: 2rem 1.2rem; }
+    }
+  </style>
+</head>
+<body>
+
+<div class="particles" id="particles"></div>
+
+<!-- HERO -->
+<section class="hero">
+  <svg class="sharingan-bg" viewBox="0 0 400 400" xmlns="http://www.w3.org/2000/svg" fill="none">
+    <circle cx="200" cy="200" r="190" stroke="#8b0000" stroke-width="1.2"/>
+    <circle cx="200" cy="200" r="148" stroke="#8b0000" stroke-width="0.7"/>
+    <circle cx="200" cy="200" r="58" fill="#8b0000" opacity="0.55"/>
+    <path d="M200 138 C232 138 242 170 200 180 C178 186 163 164 200 138Z" fill="#8b0000"/>
+    <path d="M200 138 C232 138 242 170 200 180 C178 186 163 164 200 138Z" fill="#8b0000" transform="rotate(120 200 200)"/>
+    <path d="M200 138 C232 138 242 170 200 180 C178 186 163 164 200 138Z" fill="#8b0000" transform="rotate(240 200 200)"/>
+    <line x1="200" y1="8"   x2="200" y2="392" stroke="#8b0000" stroke-width="0.35" opacity="0.45"/>
+    <line x1="8"   y1="200" x2="392" y2="200" stroke="#8b0000" stroke-width="0.35" opacity="0.45"/>
+    <line x1="52"  y1="52"  x2="348" y2="348" stroke="#8b0000" stroke-width="0.35" opacity="0.45"/>
+    <line x1="348" y1="52"  x2="52"  y2="348" stroke="#8b0000" stroke-width="0.35" opacity="0.45"/>
+  </svg>
+
+  <div class="hero-content">
+    <p class="hero-eyecatch">— The Shinobi of Ethereum —</p>
+    <h1 class="hero-title">ITACHI</h1>
+    <p class="hero-subtitle">$ITACHI on ETH</p>
+    <p class="hero-desc">One who walks in darkness so others may see the light. The most powerful jutsu on-chain.</p>
+    <a href="#tasks" class="hero-cta">⟶ Enter the Clan</a>
+  </div>
+  <div class="scroll-hint">SCROLL</div>
+</section>
+
+<hr class="divider" />
+
+<!-- TASKS -->
+<section id="tasks">
+  <p class="section-label">// Sharingan Trials</p>
+  <h2 class="section-title">Complete the Missions</h2>
+  <p class="section-sub">Follow, like, retweet and comment — then register your wallet below.</p>
+  <div class="tasks-wrap">
+    <div class="task-card">
+      <div class="task-num">01</div>
+      <div class="task-icon">𝕏</div>
+      <div class="task-name">Follow</div>
+      <div class="task-desc">Join the Uchiha bloodline on X.</div>
+      <a class="task-btn" href="https://x.com/Itachioneth" target="_blank" rel="noopener" onclick="markDone(this)">→ Follow</a>
+    </div>
+    <div class="task-card">
+      <div class="task-num">02</div>
+      <div class="task-icon">♥</div>
+      <div class="task-name">Like</div>
+      <div class="task-desc">Like our latest post on X.</div>
+      <a class="task-btn" href="https://x.com/Itachioneth" target="_blank" rel="noopener" onclick="markDone(this)">→ Like Post</a>
+    </div>
+    <div class="task-card">
+      <div class="task-num">03</div>
+      <div class="task-icon">↺</div>
+      <div class="task-name">Retweet</div>
+      <div class="task-desc">Spread the genjutsu across the timeline.</div>
+      <a class="task-btn" href="https://x.com/Itachioneth" target="_blank" rel="noopener" onclick="markDone(this)">→ Retweet</a>
+    </div>
+    <div class="task-card">
+      <div class="task-num">04</div>
+      <div class="task-icon">✦</div>
+      <div class="task-name">Comment</div>
+      <div class="task-desc">Leave your mark below the post.</div>
+      <a class="task-btn" href="https://x.com/Itachioneth" target="_blank" rel="noopener" onclick="markDone(this)">→ Comment</a>
+    </div>
+  </div>
+</section>
+
+<hr class="divider" />
+
+<!-- REGISTER -->
+<section id="register">
+  <div class="register-wrap">
+    <p class="section-label" style="text-align:center;">// Register</p>
+    <h2 class="section-title" style="text-align:center;">Submit Your Details</h2>
+    <div class="register-box">
+      <p class="register-intro">Complete the trials above, then submit your info to secure your place in the Uchiha registry.</p>
+      <div class="steps">
+        <div class="step-row">
+          <div class="step-num">01</div>
+          <div class="step-field">
+            <label class="step-label" for="x-input">X Username</label>
+            <input class="field-input" id="x-input" type="text" placeholder="@yourusername" autocomplete="off" spellcheck="false"/>
+            <p class="field-hint" id="x-hint"></p>
+          </div>
+        </div>
+        <div class="step-row">
+          <div class="step-num">02</div>
+          <div class="step-field">
+            <label class="step-label" for="eth-input">ETH Wallet Address</label>
+            <input class="field-input" id="eth-input" type="text" placeholder="0x0000000000000000000000000000000000000000" autocomplete="off" spellcheck="false"/>
+            <p class="field-hint" id="eth-hint"></p>
+          </div>
+        </div>
+      </div>
+      <button class="submit-btn" id="submit-btn">⟶ Register to the Clan</button>
+      <p class="global-feedback" id="global-feedback"></p>
+      <p class="registered-count">Clan Members: <span id="counter">0</span></p>
+    </div>
+  </div>
+</section>
+
+<hr class="divider" />
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-logo">ITACHI</div>
+  <nav class="footer-links">
+    <a href="https://x.com/Itachioneth" target="_blank" rel="noopener">𝕏 @Itachioneth</a>
+    <a href="#tasks">Missions</a>
+    <a href="#register">Register</a>
+  </nav>
+  <p class="footer-copy">$ITACHI — Not financial advice. For entertainment only.</p>
+</footer>
+
+<div class="toast" id="toast"></div>
+
+<script>
+  /* Particles */
+  const pc = document.getElementById('particles');
+  for (let i = 0; i < 38; i++) {
+    const p = document.createElement('div');
+    p.className = 'particle';
+    const sz = 1 + Math.random() * 2.5;
+    p.style.cssText = `left:${Math.random()*100}%;width:${sz}px;height:${sz}px;--drift:${(Math.random()-.5)*130}px;animation-duration:${4+Math.random()*9}s;animation-delay:${Math.random()*9}s;`;
+    pc.appendChild(p);
+  }
+
+  /* Toast */
+  const toastEl = document.getElementById('toast');
+  function showToast(msg) {
+    toastEl.textContent = msg;
+    toastEl.classList.add('show');
+    setTimeout(() => toastEl.classList.remove('show'), 3200);
+  }
+
+  /* Task done */
+  function markDone(btn) {
+    setTimeout(() => { btn.classList.add('done'); btn.textContent = '✓ Done'; }, 700);
+  }
+
+  /* Inputs */
+  const xInput   = document.getElementById('x-input');
+  const ethInput = document.getElementById('eth-input');
+  const xHint    = document.getElementById('x-hint');
+  const ethHint  = document.getElementById('eth-hint');
+  const globalFb = document.getElementById('global-feedback');
+  const counter  = document.getElementById('counter');
+
+  let count = parseInt(localStorage.getItem('itachi_count') || '0');
+  counter.textContent = count;
+
+  function isValidEth(v) { return /^0x[0-9a-fA-F]{40}$/.test(v); }
+  function cleanX(v) { return v.replace(/^@/, '').trim(); }
+  function isValidX(v) { return /^[A-Za-z0-9_]{1,50}$/.test(cleanX(v)); }
+
+  xInput.addEventListener('input', () => {
+    const v = xInput.value.trim();
+    if (!v) { xInput.className='field-input'; xHint.textContent=''; xHint.className='field-hint'; return; }
+    if (isValidX(v)) { xInput.className='field-input valid'; xHint.textContent='✓ Valid username'; xHint.className='field-hint ok'; }
+    else { xInput.className='field-input invalid'; xHint.textContent='✗ Letters, numbers and underscores only'; xHint.className='field-hint err'; }
+  });
+
+  ethInput.addEventListener('input', () => {
+    const v = ethInput.value.trim();
+    if (!v) { ethInput.className='field-input'; ethHint.textContent=''; ethHint.className='field-hint'; return; }
+    if (isValidEth(v)) { ethInput.className='field-input valid'; ethHint.textContent='✓ Valid ETH address'; ethHint.className='field-hint ok'; }
+    else { ethInput.className='field-input invalid'; ethHint.textContent='✗ Must be 0x… followed by 40 hex characters'; ethHint.className='field-hint err'; }
+  });
+
+  document.getElementById('submit-btn').addEventListener('click', () => {
+    const xv  = xInput.value.trim();
+    const ethv = ethInput.value.trim();
+    if (!isValidX(xv)) {
+      xInput.className='field-input invalid'; xHint.textContent='✗ Enter a valid X username'; xHint.className='field-hint err';
+      globalFb.textContent='⚠ Please fill in all fields correctly.'; globalFb.className='global-feedback err'; return;
+    }
+    if (!isValidEth(ethv)) {
+      ethInput.className='field-input invalid'; ethHint.textContent='✗ Enter a valid ETH address'; ethHint.className='field-hint err';
+      globalFb.textContent='⚠ Please fill in all fields correctly.'; globalFb.className='global-feedback err'; return;
+    }
+    const saved = JSON.parse(localStorage.getItem('itachi_records') || '[]');
+    const key = ethv.toLowerCase();
+    if (saved.find(r => r.eth === key)) {
+      globalFb.textContent='⚠ This ETH address is already registered.'; globalFb.className='global-feedback info'; return;
+    }
+    saved.push({ x: cleanX(xv), eth: key, ts: Date.now() });
+    localStorage.setItem('itachi_records', JSON.stringify(saved));
+    count++; localStorage.setItem('itachi_count', count); counter.textContent = count;
+    xInput.value=''; ethInput.value='';
+    xInput.className='field-input'; ethInput.className='field-input';
+    xHint.textContent=''; ethHint.textContent='';
+    globalFb.textContent='✓ Registered. Welcome to the clan, shinobi.'; globalFb.className='global-feedback ok';
+    showToast('🔴 Registered. The Sharingan sees you.');
+  });
+</script>
+</body>
+</html>
